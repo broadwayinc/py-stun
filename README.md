@@ -33,5 +33,18 @@ STUN tells a browser its public address; it cannot carry a call between two netw
 - `turn/turnserver.conf`: the configuration. Credentials are time-limited (coturn's `use-auth-secret`): the backend's WebSocket handler signs `<expiry>:<user id>` with the same key and hands it to the SDK, so no password is ever written into a page.
 - `turn/install.sh`: `sudo bash install.sh <key>` on the instance installs coturn, writes the configuration with the instance's addresses and starts the service. Run it again to change the key.
 
+Relays running today, all with the same key:
+
+| Host | Where |
+|---|---|
+| `turn.skapi.com` | us-east-1, the `scripts` instance. Used by us-east-1 and us-west-2 |
+| `turn-ap-northeast-2.skapi.com` | the Seoul dev box |
+| `turn-ap-south-1.skapi.com`, `turn-ap-southeast-1.skapi.com`, `turn-eu-west-3.skapi.com`, `turn-sa-east-1.skapi.com` | a t4g.nano each, made by `turn/new_region.sh` |
+
+Which relay a region hands out is `TURN_HOSTS` in the infra repository (`record/ws/default/index.py`).
+
+- `turn/new_region.sh <aws-region>`: makes the instance, firewall, permanent address and DNS name in a region and installs the relay. SSH: `ssh -i ~/.ssh/skapi_turn ubuntu@turn-<aws-region>.skapi.com`, from the dev box only.
+- `turn/test_relay.py <host>`: logs in to a relay and sends data through it.
+
 The key is also the record stack's `TurnKey` parameter in every region. A region without it offers STUN alone.
 
